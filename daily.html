@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日一题 · 情感人格测评</title>
+<meta property="og:title" content="每日一题 · 情感人格测评">
+<meta property="og:description" content="每天一道情感自省题，看清一点自己。">
+<meta property="og:image" content="https://zikmjune.github.io/emotion-persona-quiz/og.png">
+<style>
+  :root{--line:rgba(255,255,255,.09);--text:#f5f3ff;--dim:#9d95bd;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;color:var(--text);line-height:1.68;
+    background:radial-gradient(900px 620px at 12% -8%, rgba(110,80,205,.42), transparent 62%),
+               radial-gradient(780px 560px at 108% 108%, rgba(38,90,155,.38), transparent 60%),
+               linear-gradient(175deg,#0b0818,#07060d);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:26px;}
+  .shell{width:100%;max-width:640px;}
+  .panel{border-radius:26px;padding:34px 30px;background:linear-gradient(172deg,rgba(255,255,255,.06),rgba(255,255,255,.022));
+    border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);}
+  .head{text-align:center;}
+  .head .date{font-size:13px;color:var(--dim);letter-spacing:.1em;}
+  .head h1{font-size:24px;font-weight:800;letter-spacing:.04em;margin-top:4px;}
+  .tag{display:inline-block;font-size:11.5px;color:#cfc7ff;padding:4px 12px;border-radius:999px;background:rgba(139,124,246,.14);border:1px solid rgba(139,124,246,.3);margin-top:12px;}
+  .qbox{margin-top:24px;}
+  .q-text{font-size:21px;font-weight:650;line-height:1.65;min-height:66px;}
+  .slider-top{display:flex;align-items:flex-end;justify-content:space-between;margin:22px 0 12px;}
+  .slider-val .num{font-size:32px;font-weight:800;background:linear-gradient(180deg,#fff,#c8bfff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .slider-val .lbl{font-size:13px;color:var(--dim);}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;outline:none;cursor:pointer;
+    background:linear-gradient(90deg,#8b7cf6 0%,#5ea7ff var(--fill,50%),rgba(255,255,255,.13) var(--fill,50%));}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #8b7cf6;box-shadow:0 4px 16px rgba(139,124,246,.7);cursor:grab;}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #8b7cf6;cursor:grab;}
+  .slider-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:10px;}
+  .insight{margin-top:22px;padding:16px 18px;border-radius:14px;border:1px solid rgba(139,124,246,.3);background:rgba(139,124,246,.1);font-size:14.5px;line-height:1.8;display:none;}
+  .insight b{color:#e8e2ff;}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:22px;}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-size:14px;font-weight:650;padding:12px 22px;border-radius:12px;color:#fff;background:linear-gradient(180deg,#9a8cff,#7163e6);box-shadow:0 8px 22px rgba(113,99,230,.4);}
+  .btn:hover{transform:translateY(-2px);}
+  .btn.ghost{background:rgba(255,255,255,.045);border:1px solid var(--line);box-shadow:none;color:#b9b2d8;}
+  .back{display:inline-block;margin-top:20px;text-align:center;width:100%;font-size:13px;color:#cfc7ff;text-decoration:none;}
+  .note{text-align:center;color:#7d7699;font-size:11.5px;margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="panel">
+    <div class="head">
+      <div class="date" id="dateLine"></div>
+      <h1>每日一题</h1>
+      <div class="tag" id="tagLine"></div>
+    </div>
+    <div class="qbox">
+      <div class="q-text" id="qText"></div>
+      <div class="slider-top"><div class="slider-val"><span class="num" id="valNum">–</span> <span class="lbl" id="valLbl">拖动选择</span></div></div>
+      <input type="range" id="slider" min="1" max="7" step="1" value="4">
+      <div class="slider-labels"><span>1 完全不像我</span><span>中立</span><span>7 完全像我</span></div>
+    </div>
+    <div class="insight" id="insight"></div>
+    <div class="actions">
+      <button class="btn" id="showBtn" onclick="reveal()">看解读 ✨</button>
+      <button class="btn ghost" onclick="randomQ()">🎲 随机换一题</button>
+    </div>
+    <a class="back" href="index.html">← 返回导航页</a>
+    <div class="note">题目按日期每天轮换，答案只存本机。</div>
+  </div>
+</div>
+
+<script>
+const BANK=[
+  {tag:"依恋", q:"我常担心自己在乎的人会离开我。", hi:"你的安全感来源偏向「需要被确认」。试着分清：哪些是真实的风险，哪些只是焦虑的声音。", lo:"你内心较稳，不容易被关系的不确定性扰动，这是很宝贵的底气。"},
+  {tag:"爱情风格", q:"我相信一眼就能看出两个人合不合适。", hi:"你相信直觉与第一眼的心动。直觉有用，但也别让它替你关掉了了解对方的大门。", lo:"你更相信日久见人心，慢一点，反而看得更清楚。"},
+  {tag:"冲突", q:"吵架时，我更想先把道理讲赢。", hi:"想赢的心，往往让对话变成战场。真正的沟通是「一起赢」，不是「我赢你输」。", lo:"你更愿意先处理情绪，再谈对错，这是成熟的开始。"},
+  {tag:"爱的语言", q:"我最希望对方用「说出口的肯定」来爱我。", hi:"言语对你来说就是安全感本身。记得也告诉对方：什么话最让你安心。", lo:"你更需要看得见的行动，但偶尔一句肯定，也能点亮对方。"},
+  {tag:"恋爱信念", q:"我相信感情出了问题，多半是因为「找错了人」。", hi:"把问题归于「找错人」，会让我们少了修复的耐心。有时候换人不如换思路。", lo:"你更愿意把问题当作可以一起解决的事，这种信念更有韧性。"},
+  {tag:"恋爱行为", q:"恋爱里我习惯主动报备、频繁分享日常。", hi:"分享欲强是你表达在乎的方式，但也给对方留一点不必事事汇报的轻松。", lo:"你更看重空间与独立，记得偶尔主动报备，能让对方更安心。"},
+  {tag:"大五·宜人", q:"我很难拒绝别人，哪怕自己并不想答应。", hi:"温柔不等于没边界。学会说「不」，你的「好」才不会被透支。", lo:"你懂得守住自己的边界，这让你在关系里更自洽。"},
+  {tag:"大五·神经质", q:"一点小事就很容易让我情绪波动。", hi:"敏感是天赋，也是负担。给情绪一个「暂停键」，别在情绪最上头时做决定。", lo:"你的情绪稳定，是身边人的定心丸。"},
+  {tag:"依恋", q:"我需要很多独处的时间，才能恢复能量。", hi:"独处是你的充电方式，但也别让它变成隔离。偶尔主动一点，对方会安心。", lo:"你喜欢与人联结，也记得给自己留一点安静的时间。"},
+  {tag:"爱情风格", q:"我觉得恋爱就是要轰轰烈烈、充满激情。", hi:"激情是糖，但关系要靠日常的盐。平淡里的用心，才是长久。", lo:"你更懂得在细水长流里体会爱，这很踏实。"},
+  {tag:"冲突", q:"生气时我会冷战，等对方先低头。", hi:"冷战是一种「无声的惩罚」，但它解决不了问题。试着先开口，哪怕只一句。", lo:"你愿意主动破冰，这能大大缩短伤心的距离。"},
+  {tag:"爱的语言", q:"收到用心的小礼物，我会特别开心。", hi:"礼物的意义是「被记得」。也别忘了，对方或许用你不太在意的方式在爱你。", lo:"你不太依赖物质表达，但对「心意」的感知，可能比想象中更细腻。"},
+  {tag:"恋爱信念", q:"我相信只要两个人努力，任何问题都能解决。", hi:"努力很重要，但「愿意一起努力」比「单方面拼命」更关键。", lo:"你比较务实，知道有些问题需要时间和现实来回答。"},
+  {tag:"恋爱行为", q:"我会主动为对方规划未来（见家长、同居、长远打算）。", hi:"你有很强的责任感，但也记得把「我们」的决定，和对方一起做。", lo:"你更随性，但也别让对方一直猜不到你的心意。"},
+  {tag:"大五·开放", q:"我喜欢尝试新鲜事物，讨厌一成不变。", hi:"新鲜感是你生活的火花，但长久的感情需要一些「重复」的耐心。", lo:"你偏爱稳定与熟悉，这让人安心，偶尔也可以给生活一点惊喜。"},
+  {tag:"大五·尽责", q:"我做事习惯提前规划、按部就班。", hi:"你的可靠让人信任，也给自己留一点「计划之外」的余地。", lo:"你随性灵活，但关键时刻的计划感能让关系更有安全感。"},
+  {tag:"依恋", q:"我很难信任一个人，总觉得会被伤害。", hi:"信任不是「先证明再相信」，而是「边相处边建立」。试着给一点点，再看结果。", lo:"你比较容易信任，这让你更轻松，也记得保护好自己。"},
+  {tag:"爱情风格", q:"我觉得合适比心动更重要。", hi:"理性择偶让你更稳妥，但也别把「心动」完全排除在外。", lo:"你更看重心动的感觉，偶尔也用理性帮自己避避坑。"},
+  {tag:"爱的语言", q:"一个拥抱比一千句情话更能让我安心。", hi:"身体接触是你的爱的语言，直接告诉对方，比让对方猜更有效。", lo:"你更依赖言语与行动，但肢体上的亲近，能瞬间拉近距离。"},
+  {tag:"恋爱行为", q:"我会为了对方的快乐，压抑自己的需求。", hi:"付出是爱，但「单向牺牲」久了会失衡。你的需求，同样值得被看见。", lo:"你更懂得平衡自己与对方，这是健康关系的基础。"}
+];
+
+function $(id){return document.getElementById(id);}
+const LABELS=["完全不像我","不太像","有点不像","中立","有点像","比较像","完全像我"];
+let curIndex=0,answered=false;
+
+function dayOfYear(){const n=new Date(),s=new Date(n.getFullYear(),0,0);return Math.floor((n-s)/86400000);}
+function render(q){
+  answered=false;
+  $("qText").textContent=q.q;
+  $("tagLine").textContent="今日 · "+q.tag;
+  $("valNum").textContent="–";$("valLbl").textContent="拖动选择";
+  $("slider").value=4;$("slider").style.setProperty("--fill","50%");
+  $("insight").style.display="none";
+  $("showBtn").textContent="看解读 ✨";
+}
+function init(){
+  const n=new Date();
+  const ds=["日","一","二","三","四","五","六"];
+  $("dateLine").textContent=n.getFullYear()+" 年 "+(n.getMonth()+1)+" 月 "+n.getDate()+" 日 · 周"+ds[n.getDay()];
+  curIndex=dayOfYear()%BANK.length;
+  render(BANK[curIndex]);
+}
+function randomQ(){curIndex=Math.floor(Math.random()*BANK.length);$("dateLine").textContent="随机抽题";render(BANK[curIndex]);}
+function reveal(){
+  if(answered){return;}
+  answered=true;
+  const v=parseInt($("slider").value,10);
+  const q=BANK[curIndex];
+  $("valNum").textContent=v;$("valLbl").textContent=LABELS[v-1];
+  $("insight").innerHTML=(v>=5?'<b>更像你</b> · '+q.hi:'<b>不太像你</b> · '+q.lo);
+  $("insight").style.display="block";
+  $("showBtn").textContent="已揭晓";
+  $("slider").disabled=true;
+}
+(function(){const s=$("slider");
+  s.addEventListener("input",()=>{const v=parseInt(s.value,10);$("valNum").textContent=v;$("valLbl").textContent=LABELS[v-1];s.style.setProperty("--fill",((v-1)/6*100)+"%");});})();
+init();
+</script>
+</body>
+</html>
