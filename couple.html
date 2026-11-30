@@ -239,6 +239,7 @@ function showResult(){
   $("matchSub").textContent=sub;
   $("closeList").innerHTML=close.length?close.map(i=>'<div class="row ok"><span class="ic">💚</span><span class="txt">'+ITEMS[i].t+'</span><span class="tag2">'+ITEMS[i].tag+'</span></div>').join(""):'<div class="row"><span class="ic">—</span><span class="txt">暂无高度默契项</span></div>';
   $("farList").innerHTML=far.length?far.map(i=>'<div class="row warn"><span class="ic">🧩</span><span class="txt">'+ITEMS[i].t+'</span><span class="tag2">'+ITEMS[i].tag+'</span></div>').join(""):'<div class="row"><span class="ic">—</span><span class="txt">几乎没有明显分歧，恭喜！</span></div>';
+  commitProfile(match);
   show("result");
 }
 
@@ -259,6 +260,24 @@ function shareCard(){
   if(qr&&qr.complete&&qr.naturalWidth>0){try{ctx.fillStyle="rgba(255,255,255,.06)";ctx.beginPath();ctx.roundRect(W/2-85,H-240,170,170,16);ctx.fill();ctx.drawImage(qr,W/2-75,H-230,150,150);}catch(e){}}
   ctx.fillStyle="#6f688c";ctx.font="400 18px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.fillText("情感人格测评 · 仅供自我了解",W/2,H-36);
   const a=document.createElement("a");a.download="双人配对.png";a.href=cv.toDataURL("image/png");a.click();
+}
+
+function recordProfile(v, data){
+  try{
+    const k="emop_profile", h=JSON.parse(localStorage.getItem(k)||"[]");
+    h.unshift(Object.assign({v:v, time:Date.now()}, data));
+    localStorage.setItem(k, JSON.stringify(h.slice(0,200)));
+  }catch(e){}
+}
+function unlockBadge(id){
+  try{
+    const k="emop_badges", b=JSON.parse(localStorage.getItem(k)||"[]");
+    if(b.indexOf(id)<0){b.push(id);localStorage.setItem(k,JSON.stringify(b));}
+  }catch(e){}
+}
+function commitProfile(match){
+  recordProfile("couple",{verName:"双人配对报告",main:{name:"契合度 "+match+"%",emoji:"💞"}});
+  unlockBadge("couple");
 }
 </script>
 </body>
