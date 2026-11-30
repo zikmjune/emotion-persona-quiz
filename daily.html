@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>每日一题 · 情感人格测评</title>
-<meta property="og:title" content="每日一题 · 情感人格测评">
-<meta property="og:description" content="每天一道情感自省题，看清一点自己。">
+<title>每日一问 · 情感人格测评</title>
+<meta property="og:title" content="每日一问 · 情感人格测评">
+<meta property="og:description" content="每天一个深度问题，多个选项，每个答案配深度解读。">
 <meta property="og:image" content="https://zikmjune.github.io/emotion-persona-quiz/og.png">
 <style>
-  :root{--line:rgba(255,255,255,.09);--text:#f5f3ff;--dim:#9d95bd;}
+  :root{--line:rgba(255,255,255,.09);--text:#f5f3ff;--dim:#9d95bd;--violet:#8b7cf6;--blue:#5ea7ff;--mint:#6fd89b;--rose:#ff8fa3;}
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;color:var(--text);line-height:1.68;
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;color:var(--text);line-height:1.7;
     background:radial-gradient(900px 620px at 12% -8%, rgba(110,80,205,.42), transparent 62%),
                radial-gradient(780px 560px at 108% 108%, rgba(38,90,155,.38), transparent 60%),
                linear-gradient(175deg,#0b0818,#07060d);
@@ -19,113 +19,138 @@
   .panel{border-radius:26px;padding:34px 30px;background:linear-gradient(172deg,rgba(255,255,255,.06),rgba(255,255,255,.022));
     border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);}
   .head{text-align:center;}
-  .head .date{font-size:13px;color:var(--dim);letter-spacing:.1em;}
-  .head h1{font-size:24px;font-weight:800;letter-spacing:.04em;margin-top:4px;}
-  .tag{display:inline-block;font-size:11.5px;color:#cfc7ff;padding:4px 12px;border-radius:999px;background:rgba(139,124,246,.14);border:1px solid rgba(139,124,246,.3);margin-top:12px;}
-  .qbox{margin-top:24px;}
-  .q-text{font-size:21px;font-weight:650;line-height:1.65;min-height:66px;}
-  .slider-top{display:flex;align-items:flex-end;justify-content:space-between;margin:22px 0 12px;}
-  .slider-val .num{font-size:32px;font-weight:800;background:linear-gradient(180deg,#fff,#c8bfff);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .slider-val .lbl{font-size:13px;color:var(--dim);}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;outline:none;cursor:pointer;
-    background:linear-gradient(90deg,#8b7cf6 0%,#5ea7ff var(--fill,50%),rgba(255,255,255,.13) var(--fill,50%));}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #8b7cf6;box-shadow:0 4px 16px rgba(139,124,246,.7);cursor:grab;}
-  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #8b7cf6;cursor:grab;}
-  .slider-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:10px;}
-  .insight{margin-top:22px;padding:16px 18px;border-radius:14px;border:1px solid rgba(139,124,246,.3);background:rgba(139,124,246,.1);font-size:14.5px;line-height:1.8;display:none;}
-  .insight b{color:#e8e2ff;}
+  .head .tag{display:inline-block;font-size:11.5px;letter-spacing:.15em;color:#cfc7ff;padding:5px 13px;border-radius:999px;background:rgba(139,124,246,.14);border:1px solid rgba(139,124,246,.3);}
+  .head h1{font-size:24px;font-weight:800;letter-spacing:.05em;margin-top:8px;}
+  .head p{color:var(--dim);font-size:12.5px;margin-top:4px;}
+  .qtag{font-size:11px;color:#7d7699;letter-spacing:.1em;margin:22px 0 6px;}
+  .qtext{font-size:21px;font-weight:650;line-height:1.65;}
+  .options{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+  .opt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;transition:background .15s,border-color .15s;}
+  .opt:hover{background:rgba(255,255,255,.07);}
+  .opt.sel{border-color:rgba(139,124,246,.55);background:rgba(139,124,246,.12);}
+  .opt .letter{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--dim);}
+  .opt.sel .letter{background:#8b7cf6;border-color:#8b7cf6;color:#fff;}
+  .opt .t{font-size:14.5px;}
+  .interp{margin-top:18px;padding:16px 18px;border-radius:14px;border:1px solid rgba(139,124,246,.32);background:rgba(139,124,246,.1);display:none;}
+  .interp .lbl{font-size:11px;letter-spacing:.15em;color:#b3aae0;margin-bottom:6px;}
+  .interp .txt{font-size:14px;line-height:1.85;color:#e6e1f8;}
+  .interp .chosen{font-size:12px;color:#8f87ae;margin-bottom:8px;}
   .actions{display:flex;gap:10px;justify-content:center;margin-top:22px;}
   .btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-size:14px;font-weight:650;padding:12px 22px;border-radius:12px;color:#fff;background:linear-gradient(180deg,#9a8cff,#7163e6);box-shadow:0 8px 22px rgba(113,99,230,.4);}
   .btn:hover{transform:translateY(-2px);}
   .btn.ghost{background:rgba(255,255,255,.045);border:1px solid var(--line);box-shadow:none;color:#b9b2d8;}
-  .back{display:inline-block;margin-top:20px;text-align:center;width:100%;font-size:13px;color:#cfc7ff;text-decoration:none;}
-  .note{text-align:center;color:#7d7699;font-size:11.5px;margin-top:16px;}
+  .back{display:block;text-align:center;margin-top:20px;font-size:13px;color:#cfc7ff;text-decoration:none;}
+  .note{text-align:center;color:#7d7699;font-size:11.5px;margin-top:14px;}
 </style>
 </head>
 <body>
 <div class="shell">
   <div class="panel">
     <div class="head">
-      <div class="date" id="dateLine"></div>
-      <h1>每日一题</h1>
-      <div class="tag" id="tagLine"></div>
+      <span class="tag">每 日 一 问</span>
+      <h1>今天，问自己一个问题</h1>
+      <p>选一个最接近你内心的答案，看它的深度解读</p>
     </div>
-    <div class="qbox">
-      <div class="q-text" id="qText"></div>
-      <div class="slider-top"><div class="slider-val"><span class="num" id="valNum">–</span> <span class="lbl" id="valLbl">拖动选择</span></div></div>
-      <input type="range" id="slider" min="1" max="7" step="1" value="4">
-      <div class="slider-labels"><span>1 完全不像我</span><span>中立</span><span>7 完全像我</span></div>
+    <div class="qtag" id="qtag"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="options" id="options"></div>
+    <div class="interp" id="interp">
+      <div class="lbl">深度解读</div>
+      <div class="chosen" id="chosen"></div>
+      <div class="txt" id="itxt"></div>
     </div>
-    <div class="insight" id="insight"></div>
     <div class="actions">
-      <button class="btn" id="showBtn" onclick="reveal()">看解读 ✨</button>
-      <button class="btn ghost" onclick="randomQ()">🎲 随机换一题</button>
+      <button class="btn ghost" onclick="nextQ()">🎲 换一问</button>
     </div>
     <a class="back" href="index.html">← 返回导航页</a>
-    <div class="note">题库与测评题不重复，每次进入随机抽一题；答案只存本机。</div>
+    <div class="note">每个选项对应一种解读，可点其他选项对照着看。</div>
   </div>
 </div>
 
 <script>
 const BANK=[
-  {tag:"依恋", q:"我常担心自己在乎的人会离开我。", hi:"你的安全感来源偏向「需要被确认」。试着分清：哪些是真实的风险，哪些只是焦虑的声音。", lo:"你内心较稳，不容易被关系的不确定性扰动，这是很宝贵的底气。"},
-  {tag:"爱情风格", q:"我相信一眼就能看出两个人合不合适。", hi:"你相信直觉与第一眼的心动。直觉有用，但也别让它替你关掉了了解对方的大门。", lo:"你更相信日久见人心，慢一点，反而看得更清楚。"},
-  {tag:"冲突", q:"吵架时，我更想先把道理讲赢。", hi:"想赢的心，往往让对话变成战场。真正的沟通是「一起赢」，不是「我赢你输」。", lo:"你更愿意先处理情绪，再谈对错，这是成熟的开始。"},
-  {tag:"爱的语言", q:"我最希望对方用「说出口的肯定」来爱我。", hi:"言语对你来说就是安全感本身。记得也告诉对方：什么话最让你安心。", lo:"你更需要看得见的行动，但偶尔一句肯定，也能点亮对方。"},
-  {tag:"恋爱信念", q:"我相信感情出了问题，多半是因为「找错了人」。", hi:"把问题归于「找错人」，会让我们少了修复的耐心。有时候换人不如换思路。", lo:"你更愿意把问题当作可以一起解决的事，这种信念更有韧性。"},
-  {tag:"恋爱行为", q:"恋爱里我习惯主动报备、频繁分享日常。", hi:"分享欲强是你表达在乎的方式，但也给对方留一点不必事事汇报的轻松。", lo:"你更看重空间与独立，记得偶尔主动报备，能让对方更安心。"},
-  {tag:"大五·宜人", q:"我很难拒绝别人，哪怕自己并不想答应。", hi:"温柔不等于没边界。学会说「不」，你的「好」才不会被透支。", lo:"你懂得守住自己的边界，这让你在关系里更自洽。"},
-  {tag:"大五·神经质", q:"一点小事就很容易让我情绪波动。", hi:"敏感是天赋，也是负担。给情绪一个「暂停键」，别在情绪最上头时做决定。", lo:"你的情绪稳定，是身边人的定心丸。"},
-  {tag:"依恋", q:"我需要很多独处的时间，才能恢复能量。", hi:"独处是你的充电方式，但也别让它变成隔离。偶尔主动一点，对方会安心。", lo:"你喜欢与人联结，也记得给自己留一点安静的时间。"},
-  {tag:"爱情风格", q:"我觉得恋爱就是要轰轰烈烈、充满激情。", hi:"激情是糖，但关系要靠日常的盐。平淡里的用心，才是长久。", lo:"你更懂得在细水长流里体会爱，这很踏实。"},
-  {tag:"冲突", q:"生气时我会冷战，等对方先低头。", hi:"冷战是一种「无声的惩罚」，但它解决不了问题。试着先开口，哪怕只一句。", lo:"你愿意主动破冰，这能大大缩短伤心的距离。"},
-  {tag:"爱的语言", q:"收到用心的小礼物，我会特别开心。", hi:"礼物的意义是「被记得」。也别忘了，对方或许用你不太在意的方式在爱你。", lo:"你不太依赖物质表达，但对「心意」的感知，可能比想象中更细腻。"},
-  {tag:"恋爱信念", q:"我相信只要两个人努力，任何问题都能解决。", hi:"努力很重要，但「愿意一起努力」比「单方面拼命」更关键。", lo:"你比较务实，知道有些问题需要时间和现实来回答。"},
-  {tag:"恋爱行为", q:"我会主动为对方规划未来（见家长、同居、长远打算）。", hi:"你有很强的责任感，但也记得把「我们」的决定，和对方一起做。", lo:"你更随性，但也别让对方一直猜不到你的心意。"},
-  {tag:"大五·开放", q:"我喜欢尝试新鲜事物，讨厌一成不变。", hi:"新鲜感是你生活的火花，但长久的感情需要一些「重复」的耐心。", lo:"你偏爱稳定与熟悉，这让人安心，偶尔也可以给生活一点惊喜。"},
-  {tag:"大五·尽责", q:"我做事习惯提前规划、按部就班。", hi:"你的可靠让人信任，也给自己留一点「计划之外」的余地。", lo:"你随性灵活，但关键时刻的计划感能让关系更有安全感。"},
-  {tag:"依恋", q:"我很难信任一个人，总觉得会被伤害。", hi:"信任不是「先证明再相信」，而是「边相处边建立」。试着给一点点，再看结果。", lo:"你比较容易信任，这让你更轻松，也记得保护好自己。"},
-  {tag:"爱情风格", q:"我觉得合适比心动更重要。", hi:"理性择偶让你更稳妥，但也别把「心动」完全排除在外。", lo:"你更看重心动的感觉，偶尔也用理性帮自己避避坑。"},
-  {tag:"爱的语言", q:"一个拥抱比一千句情话更能让我安心。", hi:"身体接触是你的爱的语言，直接告诉对方，比让对方猜更有效。", lo:"你更依赖言语与行动，但肢体上的亲近，能瞬间拉近距离。"},
-  {tag:"恋爱行为", q:"我会为了对方的快乐，压抑自己的需求。", hi:"付出是爱，但「单向牺牲」久了会失衡。你的需求，同样值得被看见。", lo:"你更懂得平衡自己与对方，这是健康关系的基础。"}
+  {tag:"关于爱", q:"爱，到底是一种感觉，还是一种选择？", opts:[
+    {t:"是一种感觉，感觉没了爱就没了", a:"你把爱理解为一种自然涌现的情绪，真实但易变。你重视爱的「真实感」，却也可能在激情褪去后感到失落——因为你把爱交给了情绪，而不是意志。试着问自己：当感觉变淡时，你还愿意为这段关系做什么？"},
+    {t:"是一种选择，是我愿意持续选择对方", a:"你把爱看作持续的承诺与行动。这让你更有能力经营长久关系，但也要小心：别把「该爱」变成对自己的道德绑架。真正的爱，既要有选择的坚定，也要有真实的感受。记得偶尔问问自己：此刻我是「愿意」，还是「应该」？"},
+    {t:"两者都有：先有感觉，再靠选择维系", a:"你既相信心动，也相信经营——先被吸引，再靠选择走下去，缺一不可。这是比较成熟的理解：爱不是静态的，它需要「感觉」点燃，也需要「选择」续命。你的功课，是在两者之间找到节奏。"},
+    {t:"说不清，爱本来就很复杂", a:"你不愿把爱简单定义，保持开放是好事。但「说不清」有时也意味着还没真正面对过这个问题。深度地去想：你在关系里，是更依赖感觉的流动，还是更依赖自己的承诺？这个答案，会决定你如何经营下一段关系。"}
+  ]},
+  {tag:"关于失去", q:"你在感情里，最害怕失去什么？", opts:[
+    {t:"失去对方", a:"你把安全感寄托在关系本身，对方对你的分量很重。但也要留意：把「不失去」当成首要目标，容易让你在关系里委屈自己、不敢表达真实需求。真正的安全感，来自你相信自己即使一个人也能好好活。"},
+    {t:"失去自己", a:"你最在意自我的完整。这是很健康的警觉——真正好的关系不会让你丢掉自己，你本能地在保护内心的边界。请珍惜这份清醒：任何让你感到「越来越不像自己」的关系，都值得你停下来重新审视。"},
+    {t:"失去信任", a:"信任是你关系的基石，一旦破裂你很难回头。这让你重承诺、也让你在受伤后更加谨慎。但要区分：有些「信任」需要被保护，有些「怀疑」则需要被澄清，别让过去的伤，替现在的对方定罪。"},
+    {t:"失去自由", a:"你需要空间与自主，自由对你来说不是逃避，而是呼吸的前提。你适合一个尊重你边界的伴侣。但也请相信：真正的自由，是在一段关系里依然能做完整的自己，而不是随时准备逃离。"}
+  ]},
+  {tag:"关于长久", q:"两个人长久走下去，最靠得住的是什么？", opts:[
+    {t:"缘分", a:"你相信冥冥中的注定，这能带来浪漫感。但过度依赖「缘分」，可能让你在遇到困难时选择「等」而不是「修」。好的关系，从来不是「遇见了就顺了」，而是两个人在一次次分歧里，依然选择彼此。"},
+    {t:"三观一致", a:"你重视底层认知的匹配，这确实能减少大量摩擦。但要清醒：没有两个人三观完全一致，真正靠得住的是「能容纳差异」的能力。三观一致是起点，一起成长才是长久。"},
+    {t:"一起解决问题的能力", a:"你把关系看作团队协作，这是最务实的答案。再合拍的两个人也会吵架，能一起面对问题、修复裂痕，才是长久的关键。你已经在用正确的方式看待关系了。"},
+    {t:"物质基础", a:"你尊重现实的重量，经济稳定是关系的托底。但也要知道：钱能解决很多问题，唯独解决不了「没有爱」和「不再信任」。物质是房子的地基，爱才是住在里面的人。"}
+  ]},
+  {tag:"关于付出", q:"你更愿意被爱，还是更愿意去爱？", opts:[
+    {t:"被爱更安心", a:"你需要被确定地选择，被爱给你安全感。但若长期只享受被爱而不付出，关系会失衡，对方也会累。试着主动表达一次你的在乎，你会发现「去爱」也能带来另一种踏实。"},
+    {t:"去爱更有价值", a:"你在付出中找到意义，你的爱很有力量。但请小心：别把「付出」当成证明自己价值的唯一方式，也别用付出来「换取」被爱。学会坦然接受对方的爱，和付出同样重要。"},
+    {t:"希望两者平衡", a:"你追求双向奔赴，这是最健康的状态——爱是流动的，付出与接收同样重要。你的功课是觉察：此刻的你，是更偏向索取，还是更偏向奉献，然后主动往中间调。"},
+    {t:"看情况", a:"你根据对象和阶段灵活调整，这很务实。但「看情况」也可能说明你还在摸索自己真正需要什么。试着问自己：抛开对方，你最本能地想靠近爱，还是想被爱包围？"}
+  ]},
+  {tag:"关于底线", q:"一段关系里，你最不能容忍的是什么？", opts:[
+    {t:"欺骗", a:"真相对你来说是底线，你能接受很多，唯独不接受被蒙在鼓里——这是对尊重的坚持。你需要的伴侣，是愿意对你说实话、哪怕真相不那么好看的人。"},
+    {t:"冷暴力", a:"对你来说，最伤人的不是争吵，而是对方关上沟通的门。你渴望被回应、被看见，冷暴力恰恰让你感到「被无视」。请记住：值得的关系，是再生气也愿意回你一句「我们谈谈」。"},
+    {t:"出轨 / 背叛", a:"忠诚是你不可触碰的红线，你把专一视为关系的地基，一旦被破坏，很难重建。这份坚决值得尊重，也提醒你：找伴侣时，把「忠诚观」对齐，比什么都重要。"},
+    {t:"敷衍、不上心", a:"你不怕平淡，怕的是被当成将就。你需要对方真实的投入，而不是「人在心不在」的陪伴。你的敏感，其实是在守护一段关系该有的温度。"}
+  ]},
+  {tag:"关于成熟", q:"你觉得一个人成熟的标志是什么？", opts:[
+    {t:"不再情绪化", a:"你向往情绪的稳定。稳定是成熟的一部分，但「不情绪化」不等于压抑情绪。真正的成熟，是能觉察并安放情绪，而不是让它消失——一个会哭、会生气，但能为情绪负责的人，才叫成熟。"},
+    {t:"懂得为自己负责", a:"你重视责任与自主，这是成熟的起点：能对自己负责，才谈得上对别人负责。你已经在用成熟的标准要求自己，记得别把「负责」变成「什么都自己扛」。"},
+    {t:"能共情、理解别人", a:"你把「懂得别人」看得很重。共情是亲密关系的核心能力，成熟的人既能看见自己，也能看见对方。你拥有这种稀缺的温柔。"},
+    {t:"知道什么该放下", a:"你看重取舍的智慧。放下不是认输，而是把力气用在值得的地方——这是一种很深的成熟。你已经在学着与执念和解了。"}
+  ]},
+  {tag:"关于结果", q:"如果你能预知这段感情没有结果，你还会开始吗？", opts:[
+    {t:"会，过程本身有意义", a:"你不以结果论成败，珍视每一段经历。这种心态让你更能投入当下、也更能释怀。你相信：有些人的出现，就是为了陪你走一段，而不是走到最后。"},
+    {t:"不会，不想浪费时间", a:"你重效率与结果，害怕投入没有回报。这份清醒能保护你，但也可能让你错过一些「过程即意义」的体验。有时，真正的成长恰恰来自那些「没有结果」的关系。"},
+    {t:"会，但会及时止损", a:"你在勇敢与理性之间找平衡：愿意开始，也懂得喊停。这是一种难得的清醒与勇气，说明你既有投入的勇气，也有退场的智慧。"},
+    {t:"不确定", a:"你仍在权衡，说明你在认真面对这个问题。它没有标准答案，但值得你想清楚：你更在意结果，还是更在意过程？想明白这一点，你会更知道如何选择。"}
+  ]},
+  {tag:"关于被看见", q:"你在亲密关系里，最需要被看见的是什么？", opts:[
+    {t:"我的付出", a:"你习惯用行动表达爱，所以最怕「做了却没人看见」。你的爱藏在细节里，却也因此容易被忽略。学着把需求说出口，别人更容易看见你——你的付出，本就值得被珍惜。"},
+    {t:"我的脆弱", a:"你渴望在爱里卸下盔甲，把柔软的一面交给对方。这需要很大的信任，也需要很大的勇气。找到那个能接住你脆弱的人，比找到爱你光鲜一面的人更重要。"},
+    {t:"我的价值", a:"你不满足于「被需要」，更想「被欣赏独特之处」。这是对深度连接的渴望：你希望对方爱的，是「你这个人」，而不只是「你做的事」。请相信，你本来就值得被这样看见。"},
+    {t:"我的边界", a:"你需要对方尊重你的空间与原则，这对你来说是爱的前提。你不是难相处，只是比很多人更清醒：没有尊重的爱，走不长远。"}
+  ]}
 ];
 
 function $(id){return document.getElementById(id);}
-const LABELS=["完全不像我","不太像","有点不像","中立","有点像","比较像","完全像我"];
-let curIndex=0,answered=false;
+const LETTERS=["A","B","C","D"];
+let cur=Math.floor(Math.random()*BANK.length);
+let sel=-1;
 
-function dayOfYear(){const n=new Date(),s=new Date(n.getFullYear(),0,0);return Math.floor((n-s)/86400000);}
-function render(q){
-  answered=false;
-  $("qText").textContent=q.q;
-  $("tagLine").textContent=""+q.tag;
-  $("valNum").textContent="–";$("valLbl").textContent="拖动选择";
-  $("slider").value=4;$("slider").style.setProperty("--fill","50%");
-  $("insight").style.display="none";
-  $("showBtn").textContent="看解读 ✨";
+function render(){
+  const q=BANK[cur];
+  sel=-1;
+  $("qtag").textContent=q.tag+" · 第 "+(cur+1)+" / "+BANK.length;
+  $("qtext").textContent=q.q;
+  $("options").innerHTML=q.opts.map((o,i)=>
+    '<div class="opt" data-i="'+i+'"><span class="letter">'+LETTERS[i]+'</span><span class="t">'+o.t+'</span></div>').join("");
+  document.querySelectorAll(".opt").forEach(el=>{
+    el.addEventListener("click",()=>pick(parseInt(el.getAttribute("data-i"),10)));
+  });
+  $("interp").style.display="none";
 }
-function init(){
-  const n=new Date();
-  const ds=["日","一","二","三","四","五","六"];
-  $("dateLine").textContent=n.getFullYear()+" 年 "+(n.getMonth()+1)+" 月 "+n.getDate()+" 日 · 周"+ds[n.getDay()];
-  curIndex=Math.floor(Math.random()*BANK.length);
-  render(BANK[curIndex]);
+function pick(i){
+  sel=i;
+  const q=BANK[cur], o=q.opts[i];
+  document.querySelectorAll(".opt").forEach((el,idx)=>el.classList.toggle("sel", idx===i));
+  $("chosen").textContent="你选了 "+(LETTERS[i]+". "+o.t);
+  $("itxt").textContent=o.a;
+  $("interp").style.display="block";
+  $("interp").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function randomQ(){curIndex=Math.floor(Math.random()*BANK.length);$("dateLine").textContent="随机抽题";render(BANK[curIndex]);}
-function reveal(){
-  if(answered){return;}
-  answered=true;
-  const v=parseInt($("slider").value,10);
-  const q=BANK[curIndex];
-  $("valNum").textContent=v;$("valLbl").textContent=LABELS[v-1];
-  $("insight").innerHTML=(v>=5?'<b>更像你</b> · '+q.hi:'<b>不太像你</b> · '+q.lo);
-  $("insight").style.display="block";
-  $("showBtn").textContent="已揭晓";
-  $("slider").disabled=true;
+function nextQ(){
+  let n;
+  do{ n=Math.floor(Math.random()*BANK.length); }while(n===cur && BANK.length>1);
+  cur=n; render();
 }
-(function(){const s=$("slider");
-  s.addEventListener("input",()=>{const v=parseInt(s.value,10);$("valNum").textContent=v;$("valLbl").textContent=LABELS[v-1];s.style.setProperty("--fill",((v-1)/6*100)+"%");});})();
-init();
+render();
 </script>
 </body>
 </html>
