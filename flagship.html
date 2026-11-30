@@ -688,7 +688,7 @@ function band(v){ return v>=60?{label:"高",cls:"high"}:v<=40?{label:"低",cls:"
 
 function finish(){ const r=compute();
   lastResult={axIdx:r.axIdx,avIdx:r.avIdx,big5:r.big5,type:r.type,archRanked:r.archRanked,time:Date.now()};
-  renderResult(r); sfxFinish(); saveHistory(); show("result"); }
+  commitProfile(r); renderResult(r); sfxFinish(); saveHistory(); show("result"); }
 
 /* ================= 雷达图 ================= */
 function drawRadar(values){
@@ -937,6 +937,26 @@ function boot(){
   document.querySelectorAll("[data-sec]").forEach(el=>{ const k=el.getAttribute("data-sec"); el.classList.toggle("hidden",!CFG.show[k]); });
 }
 boot();
+
+function recordProfile(v, data){
+  try{
+    const k="emop_profile", h=JSON.parse(localStorage.getItem(k)||"[]");
+    h.unshift(Object.assign({v:v, time:Date.now()}, data));
+    localStorage.setItem(k, JSON.stringify(h.slice(0,200)));
+  }catch(e){}
+}
+function unlockBadge(id){
+  try{
+    const k="emop_badges", b=JSON.parse(localStorage.getItem(k)||"[]");
+    if(b.indexOf(id)<0){b.push(id);localStorage.setItem(k,JSON.stringify(b));}
+  }catch(e){}
+}
+function commitProfile(r){
+  const d={verName:"旗舰版"};
+  if(r.archRanked&&r.archRanked[0]){const P=ARCH[r.archRanked[0].key];d.main={name:P.name,emoji:P.emoji};}
+  if(r.big5)d.radar=[r.axIdx,r.avIdx,r.big5.O,r.big5.C,r.big5.E,r.big5.A,r.big5.N];
+  recordProfile("flagship",d);unlockBadge("flagship");
+}
 </script>
 </body>
 </html>
