@@ -512,7 +512,7 @@ function band(v){return v>=60?{label:"高",cls:"high"}:v<=40?{label:"低",cls:"l
 function finish(){const r=compute();
   lastResult={axIdx:r.axIdx,avIdx:r.avIdx,big5:r.big5,love:r.love,conf:r.conf,lang:r.lang,belief:r.belief,
     type:r.type,archRanked:r.archRanked,time:Date.now()};
-  renderResult(r);sfxFinish();show("result");}
+  commitProfile(r);renderResult(r);sfxFinish();show("result");}
 
 function drawRadar(vals,labels){
   const S=320,cx=160,cy=160,R=108,n=vals.length;
@@ -752,6 +752,26 @@ $("qCount").textContent="1 / "+TOTAL;
 $("soundBtn").classList.toggle("on",soundOn);
 $("soundBtn").textContent=soundOn?"🔊":"🔇";
 $("autoBtn").classList.toggle("on",autoNext);
+
+function recordProfile(v, data){
+  try{
+    const k="emop_profile", h=JSON.parse(localStorage.getItem(k)||"[]");
+    h.unshift(Object.assign({v:v, time:Date.now()}, data));
+    localStorage.setItem(k, JSON.stringify(h.slice(0,200)));
+  }catch(e){}
+}
+function unlockBadge(id){
+  try{
+    const k="emop_badges", b=JSON.parse(localStorage.getItem(k)||"[]");
+    if(b.indexOf(id)<0){b.push(id);localStorage.setItem(k,JSON.stringify(b));}
+  }catch(e){}
+}
+function commitProfile(r){
+  const d={verName:"精简版"};
+  if(r.archRanked&&r.archRanked[0]){const P=ARCH[r.archRanked[0].key];d.main={name:P.name,emoji:P.emoji};}
+  if(r.big5)d.radar=[r.axIdx,r.avIdx,r.big5.O,r.big5.C,r.big5.E,r.big5.A,r.big5.N];
+  recordProfile("brief",d);unlockBadge("brief");
+}
 </script>
 </body>
 </html>
