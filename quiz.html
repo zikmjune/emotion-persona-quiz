@@ -179,7 +179,29 @@
   .reward .reward-title{font-size:11.5px;letter-spacing:.2em;color:#b3aae0;margin-bottom:14px;text-transform:uppercase;}
   .reward-img{width:184px;height:184px;border-radius:16px;object-fit:cover;box-shadow:0 14px 36px rgba(0,0,0,.45);}
   .reward p{font-size:12px;color:var(--dim);margin-top:12px;}
-</style>
+  .h-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.028);margin-bottom:10px;transition:border-color .15s,background .15s;}
+  .h-item .h-info{flex:1;min-width:0;}
+  .h-item .h-name{font-weight:700;font-size:14px;}
+  .h-item .h-sub{font-size:11.5px;color:var(--dim);}
+  .h-item .h-btn{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;white-space:nowrap;}
+  .h-item .h-btn:hover{color:#fff;}
+  .h-item.sel{border-color:rgba(139,124,246,.55);background:rgba(139,124,246,.1);}
+  .empty{text-align:center;color:var(--dim);font-size:13.5px;padding:22px 0;}
+  .cmp-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;}
+  .cmp-table th,.cmp-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;}
+  .cmp-table th{color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.04em;}
+  .cmp-table td:nth-child(2),.cmp-table td:nth-child(3){text-align:center;font-variant-numeric:tabular-nums;}
+  .delta-up{color:#ffa6b8;}
+  .delta-down{color:#8ff0b0;}</style>
+<meta property="og:title" content="情感人格测评 · 全维·选择性答题">
+<meta property="og:description" content="七个模块勾选作答，含恋爱行为；想要哪些答案就选哪些类别。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zikmjune.github.io/emotion-persona-quiz/quiz.html">
+<meta property="og:image" content="https://zikmjune.github.io/emotion-persona-quiz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="情感人格测评 · 全维·选择性答题">
+<meta name="twitter:description" content="七个模块勾选作答，含恋爱行为；想要哪些答案就选哪些类别。">
+<meta name="twitter:image" content="https://zikmjune.github.io/emotion-persona-quiz/og.png">
 </head>
 <body>
 <div class="shell">
@@ -202,6 +224,7 @@
     <div class="center mt">
       <button class="btn" id="startBtn" onclick="startQuiz()">开始测评（共 125 题）→</button>
       <div id="resumeBox" class="hidden" style="margin-top:10px"><button class="btn ghost sm" id="resumeBtn" onclick="resume()">继续上次</button></div>
+      <div style="margin-top:8px"><button class="btn ghost sm" onclick="showHistory()">🕘 历史结果</button></div>
     </div>
     <div class="note">题目改编自 ECR、LAS、Gottman、TKI、Chapman、Knee、BFI-2 的测量思路，<br>「恋爱行为」为自编维度。仅供自我了解，不构成心理或医疗诊断。</div>
   </div>
@@ -248,6 +271,7 @@
     <div id="resultBody"></div>
     <div class="actions">
       <button class="btn" onclick="shareCard()">🖼 生成分享卡片</button>
+      <button class="btn ghost sm" onclick="showHistory()">🕘 历史</button>
       <button class="btn ghost sm" onclick="backToSelect()">↩ 重新选题</button>
       <button class="btn ghost sm" onclick="copyResult()">📋 复制文字</button>
     </div>
@@ -259,6 +283,19 @@
     <div class="note">仅供自我了解，不构成心理或医疗诊断。</div>
   </div>
 
+  <div id="screen-history" class="panel hidden">
+    <div class="center">
+      <h1 style="font-size:22px">历史结果</h1>
+      <p style="font-size:13px;color:var(--dim);margin-top:8px;">勾选两个结果进行对比（旧 → 新），或点「查看」回看完整报告。</p>
+    </div>
+    <div class="sec">全部记录</div>
+    <div id="historyList"></div>
+    <div id="compareBox"></div>
+    <div class="actions">
+      <button class="btn ghost sm" onclick="clearHistory()">🗑 清空</button>
+      <button class="btn ghost sm" onclick="show('select')">← 返回选题</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -326,14 +363,18 @@ const BELIEF={
 };
 
 const BEHAVE={
-  proactive:{name:"主动型",emoji:"🚀",color:"#8b7cf6",desc:"你习惯主动推进关系，敢于先开口、先迈出第一步。"},
-  sharing:{name:"分享型",emoji:"📣",color:"#5ea7ff",desc:"你习惯把生活分享给对方、报备行踪，分享欲很强。"},
-  ritual:{name:"仪式型",emoji:"🎀",color:"#ffc15e",desc:"你看重纪念日与节日，愿意用心制造浪漫与惊喜。"},
-  clingy:{name:"黏型",emoji:"🧸",color:"#ff8fa3",desc:"你希望高频联系与见面，把陪伴看得很重要。"},
-  caregiving:{name:"照顾型",emoji:"🍳",color:"#6fd89b",desc:"你习惯用照顾和行动表达爱，把对方的需求放在前面。"},
-  monitoring:{name:"掌握型",emoji:"🔍",color:"#c58be0",desc:"你有较强的安全感需求，会想掌握对方的行踪与动态。"}
+  proactive:{name:"主动型",emoji:"🚀",color:"#8b7cf6",desc:"你习惯主动推进关系，敢于先开口、先迈出第一步。",advice:"主动很好，但记得给对方留一点追逐的空间。"},
+  sharing:{name:"分享型",emoji:"📣",color:"#5ea7ff",desc:"你习惯把生活分享给对方、报备行踪，分享欲很强。",advice:"分享欲强让人安心，但别让报备变成压力。"},
+  ritual:{name:"仪式型",emoji:"🎀",color:"#ffc15e",desc:"你看重纪念日与节日，愿意用心制造浪漫与惊喜。",advice:"仪式感是保鲜剂，但也别让它变成负担。"},
+  clingy:{name:"黏型",emoji:"🧸",color:"#ff8fa3",desc:"你希望高频联系与见面，把陪伴看得很重要。",advice:"黏是深情，但记得保留各自的独立空间。"},
+  caregiving:{name:"照顾型",emoji:"🍳",color:"#6fd89b",desc:"你习惯用照顾和行动表达爱，把对方的需求放在前面。",advice:"照顾型让人暖，但别把自己累成空壳。"},
+  monitoring:{name:"掌握型",emoji:"🔍",color:"#c58be0",desc:"你有较强的安全感需求，会想掌握对方的行踪与动态。",advice:"掌握欲太强会挤压信任，试着适度放手。"},
+  expressive:{name:"表达型",emoji:"💌",color:"#ff9fb3",desc:"你习惯把爱说出来、写出来，表达欲很强。",advice:"甜言蜜语要配行动，别只说不做。"},
+  devoted:{name:"忠诚型",emoji:"💍",color:"#7ec8c8",desc:"你恋爱后会自动守边界、保持专一。",advice:"专一忠诚很珍贵，但也别把自己逼得太紧。"},
+  protective:{name:"守护型",emoji:"🦸",color:"#6fd89b",desc:"你有很强的保护欲，见不得对方受委屈。",advice:"护短暖心，但注意方式，别替对方做决定。"},
+  planner:{name:"规划型",emoji:"🗺️",color:"#8b7cf6",desc:"你认真经营关系，会主动规划两个人的未来。",advice:"规划未来很好，但也要尊重对方的节奏。"}
 };
-const BEHAVE_ORDER=["proactive","sharing","ritual","clingy","caregiving","monitoring"];
+const BEHAVE_ORDER=["proactive","sharing","ritual","clingy","caregiving","monitoring","expressive","devoted","protective","planner"];
 
 /* ================= 题库 ================= */
 const IT_ATT=[
@@ -402,7 +443,15 @@ const IT_BEHAVE=[
   {id:"car1",t:"我会主动照顾对方的生活起居、关心对方的身体和情绪。",d:"caregiving"},
   {id:"car2",t:"对方有需要时，我会第一时间放下自己的事去帮忙。",d:"caregiving"},
   {id:"mon1",t:"我会忍不住查看对方的手机或社交动态。",d:"monitoring"},
-  {id:"mon2",t:"对方和谁在一起、去了哪里，我都希望心里有数。",d:"monitoring"}
+  {id:"mon2",t:"对方和谁在一起、去了哪里，我都希望心里有数。",d:"monitoring"},
+  {id:"exp1",t:"我经常对喜欢的人说情话、直接表达爱意。",d:"expressive"},
+  {id:"exp2",t:"我习惯用文字（消息、小作文）表达我的感情。",d:"expressive"},
+  {id:"dev1",t:"恋爱后我会自动和异性保持距离，不给对方不安。",d:"devoted"},
+  {id:"dev2",t:"我对感情很专一，一旦认定就不会三心二意。",d:"devoted"},
+  {id:"prt1",t:"对方被欺负、受委屈时，我会立刻站出来维护 TA。",d:"protective"},
+  {id:"prt2",t:"我很护短，见不得别人说我喜欢的人不好。",d:"protective"},
+  {id:"pln1",t:"我会主动规划两个人的未来，比如同居、见家长、长远打算。",d:"planner"},
+  {id:"pln2",t:"谈恋爱我会认真考虑能不能长久走下去，而不是随便玩玩。",d:"planner"}
 ];
 
 const MODULES=[
@@ -444,7 +493,7 @@ let answers={},durations={};
 let qStart=0,current=0,lastResult=null,autoNext=true,advanceTimer=null,animating=false;
 
 function $(id){return document.getElementById(id);}
-function show(n){["select","quiz","result"].forEach(s=>$("screen-"+s).classList.toggle("hidden",s!==n));
+function show(n){["select","quiz","result","history"].forEach(s=>$("screen-"+s).classList.toggle("hidden",s!==n));
   if(n!=="quiz")window.scrollTo({top:0,behavior:"smooth"});}
 
 /* ================= 选择器 ================= */
@@ -628,11 +677,11 @@ function compute(){
   if(has("conflict")){r.conf={};CONFLICT_ORDER.forEach(k=>r.conf[k]=dimIdx(k));r.risk=dimIdx("risk");}
   if(has("lang")){r.lang={};LANG_ORDER.forEach(k=>r.lang[k]=dimIdx(k));}
   if(has("belief")){r.belief={destiny:dimIdx("destiny"),growth:dimIdx("growth")};}
-  if(has("behave")){r.behave={};BEHAVE_ORDER.forEach(k=>r.behave[k]=dimIdx(k));}
-  if(has("attach")&&has("big5")){
-    const uv=[r.axIdx,r.avIdx,r.big5.O,r.big5.C,r.big5.E,r.big5.A,r.big5.N],md=Math.sqrt(7*100*100);
-    r.archRanked=ARCH_ORDER.map(k=>{const s=ARCH[k].sig;let sq=0;for(let i=0;i<7;i++){const d=uv[i]-s[i];sq+=d*d;}
-      return {key:k,match:Math.max(0,Math.min(100,Math.round(100*(1-Math.sqrt(sq)/md))))};}).sort((a,b)=>b.match-a.match);
+    if(has("behave")){
+    const sorted=BEHAVE_ORDER.slice().sort((a,b)=>r.behave[b]-r.behave[a]);
+    const t1=BEHAVE[sorted[0]],t2=BEHAVE[sorted[1]];
+    html+='<div class="sec">恋爱行为</div><div class="reveal">'+barHTML(BEHAVE,sorted,r.behave,true)+'</div>'+
+      '<div class="module-note">你的主导行为风格是 <b style="color:'+t1.color+'">'+t1.emoji+' '+t1.name+'</b>，其次是 '+t2.emoji+' '+t2.name+'。<br>'+t1.desc+'<br><br>💡 相处建议：'+t1.advice+'　｜　'+t2.advice+'<br><span style="color:var(--dim);font-size:12.5px">「恋爱行为」描述你实际会怎么做，与前面的态度/感受维度互补。</span></div>';
   }
   return r;
 }
@@ -641,7 +690,8 @@ function topOf(map,order){return order.slice().sort((a,b)=>map[b]-map[a])[0];}
 
 function finish(){const r=compute();
   lastResult={r,sel:[...selected],time:Date.now()};
-  renderResult(r);sfxFinish();clearProgress();show("result");}
+  saveHistory(lastResult);
+  renderResult(r,[...selected]);sfxFinish();clearProgress();show("result");}
 
 /* ================= 渲染 ================= */
 function barHTML(map,order,values,markTop){let h="";
@@ -668,7 +718,8 @@ function drawRadar(vals,labels){
   return s+'</svg>';
 }
 
-function renderResult(r){
+function renderResult(r, sel){
+  const has=mid=>sel.includes(mid);
   const body=$("resultBody");
   let html="";
   const showArchetype=has("attach")&&has("big5")&&r.archRanked;
@@ -780,6 +831,64 @@ const REFERENCES=`
   <div class="ref-item" style="color:#7d7699">「恋爱行为」为自编行为维度，参照关系行为研究的一般思路，非标准化量表。</div>
 `;
 
+/* ================= 历史 + 对比 ================= */
+const HKEY="emop_quiz_history";
+function loadHistory(){try{return JSON.parse(localStorage.getItem(HKEY))||[];}catch(e){return [];}}
+function saveHistory(rec){const h=loadHistory();h.unshift(rec);try{localStorage.setItem(HKEY,JSON.stringify(h.slice(0,50)));}catch(e){}}
+function clearHistory(){if(!confirm("确定清空全部历史？"))return;try{localStorage.removeItem(HKEY);}catch(e){}renderHistory();}
+function histLabel(rec){
+  const r=rec.r;
+  if(r.archRanked){const P=ARCH[r.archRanked[0].key];return P.emoji+" "+P.name+" · "+r.archRanked[0].match+"%";}
+  const emojis=(rec.sel||[]).map(id=>MODULE_BY_ID[id]?MODULE_BY_ID[id].emoji:"").join("");
+  return (emojis||"")+" 已选 "+(rec.sel||[]).length+" 个模块";
+}
+let compareSel=[];
+function renderHistory(){
+  const h=loadHistory(),box=$("historyList");
+  if(h.length===0){box.innerHTML='<div class="empty">还没有历史记录，快去测一次吧。</div>';$("compareBox").innerHTML="";return;}
+  box.innerHTML=h.map((rec,i)=>{
+    const d=new Date(rec.time);
+    const t=(d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    const on=compareSel.includes(i);
+    return '<div class="h-item'+(on?" sel":"")+'">'+
+      '<div class="h-info"><div class="h-name">'+histLabel(rec)+'</div><div class="h-sub">'+t+'</div></div>'+
+      '<button class="h-btn" onclick="viewHistory('+i+')">查看</button>'+
+      '<button class="h-btn" onclick="toggleCompare('+i+')">'+(on?"取消对比":"对比")+'</button>'+
+      '</div>';
+  }).join("");
+  renderCompare();
+}
+function showHistory(){show("history");renderHistory();}
+function viewHistory(i){const rec=loadHistory()[i];if(!rec)return;lastResult=rec;renderResult(rec.r, rec.sel);show("result");}
+function toggleCompare(i){
+  const p=compareSel.indexOf(i);
+  if(p>=0)compareSel.splice(p,1);else{compareSel.push(i);if(compareSel.length>2)compareSel.shift();}
+  renderHistory();
+}
+function flattenDims(r){
+  const out=[];
+  if(r.attachType!==undefined){out.push(["依恋焦虑",r.axIdx]);out.push(["依恋回避",r.avIdx]);}
+  if(r.big5)BIG5_ORDER.forEach(k=>out.push([BIG5[k].name,r.big5[k]]));
+  if(r.love)LOVE_ORDER.forEach(k=>out.push(["爱·"+LOVE[k].name,r.love[k]]));
+  if(r.conf){CONFLICT_ORDER.forEach(k=>out.push(["冲突·"+CONFLICT[k].name,r.conf[k]]));out.push(["冲突风险",r.risk]);}
+  if(r.lang)LANG_ORDER.forEach(k=>out.push(["爱语·"+LANG[k].name,r.lang[k]]));
+  if(r.belief){out.push(["命运信念",r.belief.destiny]);out.push(["成长信念",r.belief.growth]);}
+  if(r.behave)BEHAVE_ORDER.forEach(k=>out.push(["行为·"+BEHAVE[k].name,r.behave[k]]));
+  return out;
+}
+function renderCompare(){
+  const box=$("compareBox");
+  if(compareSel.length<2){box.innerHTML="";return;}
+  const h=loadHistory();
+  const A=h[compareSel[0]],B=h[compareSel[1]];
+  const a=flattenDims(A.r),b=flattenDims(B.r);
+  const bmap={};b.forEach(x=>bmap[x[0]]=x[1]);
+  let rows="";
+  a.forEach(x=>{const l=x[0],va=x[1],vb=bmap[l];if(vb===undefined)return;
+    const d=va-vb;
+    rows+='<tr><td>'+l+'</td><td>'+vb+'</td><td>'+va+'</td><td class="'+(d>0?"delta-up":(d<0?"delta-down":""))+'">'+(d>0?"+"+d:d)+'</td></tr>';});
+  box.innerHTML='<div class="sec">对比（旧 → 新）</div><table class="cmp-table"><thead><tr><th>维度</th><th>旧</th><th>新</th><th>变化</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
 /* ================= 分享卡片 ================= */
 function shareCard(){
   if(!lastResult){alert("请先完成测评");return;}
