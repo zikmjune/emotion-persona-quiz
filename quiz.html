@@ -375,6 +375,21 @@ const BEHAVE={
   planner:{name:"规划型",emoji:"🗺️",color:"#8b7cf6",desc:"你认真经营关系，会主动规划两个人的未来。",advice:"规划未来很好，但也要尊重对方的节奏。"}
 };
 const BEHAVE_ORDER=["proactive","sharing","ritual","clingy","caregiving","monitoring","expressive","devoted","protective","planner"];
+const TYPE12={
+  gravity:{name:"重力系",emoji:"🌍",color:"#8d86c9",desc:"沉稳可靠，给人踏实的安定感。"},
+  buoyancy:{name:"浮力系",emoji:"🫧",color:"#7fd4e0",desc:"温柔轻盈，让人轻松漂浮。"},
+  radio:{name:"电波系",emoji:"📡",color:"#9b8cff",desc:"脑回路清奇，活在自己的频道。"},
+  deepsea:{name:"深海系",emoji:"🌊",color:"#4a6fa5",desc:"深沉内敛，情绪藏得深。"},
+  moonlight:{name:"月光系",emoji:"🌙",color:"#b8c4ff",desc:"温柔清冷，若即若离的浪漫。"},
+  landmine:{name:"地雷系",emoji:"💣",color:"#ff6b8a",desc:"爱憎分明，情绪强烈、底线清晰。"},
+  melancholic:{name:"郁娇系",emoji:"🥀",color:"#c58be0",desc:"渴望被爱又自我怀疑。"},
+  sunken:{name:"傲沉系",emoji:"🥶",color:"#9fb4d8",desc:"越喜欢越冷淡嘴硬。"},
+  sober:{name:"清醒系",emoji:"💡",color:"#7ec8c8",desc:"理性通透，不轻易上头。"},
+  guardian:{name:"守护系",emoji:"🛡️",color:"#f0b56a",desc:"默默守护，付出至上。"},
+  dependent:{name:"依赖系",emoji:"🐻",color:"#ffa58a",desc:"黏人，需要被坚定选择。"},
+  frivolous:{name:"轻浮系",emoji:"🎈",color:"#f7c873",desc:"玩世不恭，来去自由。"}
+};
+const TYPE12_ORDER=["gravity","buoyancy","radio","deepsea","moonlight","landmine","melancholic","sunken","sober","guardian","dependent","frivolous"];
 
 /* ================= 题库 ================= */
 const IT_ATT=[
@@ -451,7 +466,19 @@ const IT_BEHAVE=[
   {id:"prt1",t:"对方被欺负、受委屈时，我会立刻站出来维护 TA。",d:"protective"},
   {id:"prt2",t:"我很护短，见不得别人说我喜欢的人不好。",d:"protective"},
   {id:"pln1",t:"我会主动规划两个人的未来，比如同居、见家长、长远打算。",d:"planner"},
-  {id:"pln2",t:"谈恋爱我会认真考虑能不能长久走下去，而不是随便玩玩。",d:"planner"}
+  {id:"pln2",t:"谈恋爱我会认真考虑能不能长久走下去，而不是随便玩玩。",d:"planner"},
+  {id:"tw1",t:"我稳重踏实，能给人安全感。",d:"gravity"},
+  {id:"tw2",t:"我温柔轻盈，相处起来让人放松。",d:"buoyancy"},
+  {id:"tw3",t:"我脑回路清奇，活在自己的小世界里。",d:"radio"},
+  {id:"tw4",t:"我深沉内敛，情绪藏得很深。",d:"deepsea"},
+  {id:"tw5",t:"我温柔清冷，喜欢若即若离的浪漫。",d:"moonlight"},
+  {id:"tw6",t:"我爱憎分明，情绪强烈、底线清晰。",d:"landmine"},
+  {id:"tw7",t:"我既渴望被爱，又常怀疑自己值不值得。",d:"melancholic"},
+  {id:"tw8",t:"我越喜欢一个人，反而越冷淡嘴硬。",d:"sunken"},
+  {id:"tw9",t:"我理性通透，很少被感情冲昏头脑。",d:"sober"},
+  {id:"tw10",t:"我习惯默默守护、把对方放在第一位。",d:"guardian"},
+  {id:"tw11",t:"我黏人，需要对方频繁的回应与陪伴。",d:"dependent"},
+  {id:"tw12",t:"我玩世不恭，享受暧昧与自由，不愿被绑住。",d:"frivolous"}
 ];
 
 const MODULES=[
@@ -461,7 +488,8 @@ const MODULES=[
   {id:"lang",name:"爱的语言",emoji:"💬",desc:"你希望被怎样爱",items:IT_LANG},
   {id:"belief",name:"恋爱信念",emoji:"🔮",desc:"命运论 vs 成长论",items:IT_BELIEF},
   {id:"big5",name:"大五人格",emoji:"🧠",desc:"OCEAN 五维度",items:IT_B5},
-  {id:"behave",name:"恋爱行为",emoji:"🎭",desc:"你在恋爱里的行为倾向",items:IT_BEHAVE}
+  {id:"behave",name:"恋爱行为",emoji:"🎭",desc:"你在恋爱里的行为倾向",items:IT_BEHAVE},
+  {id:"type12",name:"十二型人设",emoji:"💫",desc:"网络流行的十二种恋爱氛围人格",items:IT_TYPE12}
 ];
 const MODULE_BY_ID={}; MODULES.forEach(m=>MODULE_BY_ID[m.id]=m);
 const LABELS=["完全不像","不太像","有点不像","中立","有点像","比较像","完全像"];
@@ -677,11 +705,12 @@ function compute(){
   if(has("conflict")){r.conf={};CONFLICT_ORDER.forEach(k=>r.conf[k]=dimIdx(k));r.risk=dimIdx("risk");}
   if(has("lang")){r.lang={};LANG_ORDER.forEach(k=>r.lang[k]=dimIdx(k));}
   if(has("belief")){r.belief={destiny:dimIdx("destiny"),growth:dimIdx("growth")};}
-    if(has("behave")){
-    const sorted=BEHAVE_ORDER.slice().sort((a,b)=>r.behave[b]-r.behave[a]);
-    const t1=BEHAVE[sorted[0]],t2=BEHAVE[sorted[1]];
-    html+='<div class="sec">恋爱行为</div><div class="reveal">'+barHTML(BEHAVE,sorted,r.behave,true)+'</div>'+
-      '<div class="module-note">你的主导行为风格是 <b style="color:'+t1.color+'">'+t1.emoji+' '+t1.name+'</b>，其次是 '+t2.emoji+' '+t2.name+'。<br>'+t1.desc+'<br><br>💡 相处建议：'+t1.advice+'　｜　'+t2.advice+'<br><span style="color:var(--dim);font-size:12.5px">「恋爱行为」描述你实际会怎么做，与前面的态度/感受维度互补。</span></div>';
+  if(has("behave")){r.behave={};BEHAVE_ORDER.forEach(k=>r.behave[k]=dimIdx(k));}
+  if(has("type12")){r.type12={};TYPE12_ORDER.forEach(k=>r.type12[k]=dimIdx(k));}
+  if(has("attach")&&has("big5")){
+    const uv=[r.axIdx,r.avIdx,r.big5.O,r.big5.C,r.big5.E,r.big5.A,r.big5.N],md=Math.sqrt(7*100*100);
+    r.archRanked=ARCH_ORDER.map(k=>{const s=ARCH[k].sig;let sq=0;for(let i=0;i<7;i++){const d=uv[i]-s[i];sq+=d*d;}
+      return {key:k,match:Math.max(0,Math.min(100,Math.round(100*(1-Math.sqrt(sq)/md))))};}).sort((a,b)=>b.match-a.match);
   }
   return r;
 }
@@ -792,12 +821,17 @@ function renderResult(r, sel){
 
   if(has("behave")){
     const sorted=BEHAVE_ORDER.slice().sort((a,b)=>r.behave[b]-r.behave[a]);
-    const top=topOf(r.behave,BEHAVE_ORDER);
+    const t1=BEHAVE[sorted[0]],t2=BEHAVE[sorted[1]];
     html+='<div class="sec">恋爱行为</div><div class="reveal">'+barHTML(BEHAVE,sorted,r.behave,true)+'</div>'+
-      '<div class="module-note">你的主导行为风格是 <b style="color:'+BEHAVE[top].color+'">'+BEHAVE[top].emoji+' '+BEHAVE[top].name+'</b>。'+BEHAVE[top].desc+'<br><span style="color:var(--dim);font-size:12.5px">「恋爱行为」描述你实际会怎么做，与前面的态度/感受维度互补。</span></div>';
+      '<div class="module-note">你的主导行为风格是 <b style="color:'+t1.color+'">'+t1.emoji+' '+t1.name+'</b>，其次是 '+t2.emoji+' '+t2.name+'。<br>'+t1.desc+'<br><br>💡 相处建议：'+t1.advice+'　｜　'+t2.advice+'<br><span style="color:var(--dim);font-size:12.5px">「恋爱行为」描述你实际会怎么做，与前面的态度/感受维度互补。</span></div>';
   }
 
-  if(showArchetype){
+  if(has("type12")){
+    const ts=TYPE12_ORDER.slice().sort((a,b)=>r.type12[b]-r.type12[a]);
+    const tt=topOf(r.type12,TYPE12_ORDER);
+    html+='<div class="sec">十二型人设</div><div class="reveal">'+barHTML(TYPE12,ts,r.type12,true)+'</div>'+
+      '<div class="module-note">你的十二型主型是 <b style="color:'+TYPE12[tt].color+'">'+TYPE12[tt].emoji+' '+TYPE12[tt].name+'</b>。'+TYPE12[tt].desc+'<br><span style="color:var(--dim);font-size:12.5px">十二型为网络流行文化的娱乐向人格标签，非学术量表。</span></div>';
+  }  if(showArchetype){
     const P=ARCH[r.archRanked[0].key];
     html+='<div class="sec">十型匹配度</div><div class="reveal">';
     r.archRanked.forEach((rr,i)=>{const A=ARCH[rr.key];
@@ -875,6 +909,7 @@ function flattenDims(r){
   if(r.lang)LANG_ORDER.forEach(k=>out.push(["爱语·"+LANG[k].name,r.lang[k]]));
   if(r.belief){out.push(["命运信念",r.belief.destiny]);out.push(["成长信念",r.belief.growth]);}
   if(r.behave)BEHAVE_ORDER.forEach(k=>out.push(["行为·"+BEHAVE[k].name,r.behave[k]]));
+  if(r.type12)TYPE12_ORDER.forEach(k=>out.push(["十二型·"+TYPE12[k].name,r.type12[k]]));
   return out;
 }
 function renderCompare(){
