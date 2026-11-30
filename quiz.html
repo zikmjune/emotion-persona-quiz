@@ -691,6 +691,7 @@ function topOf(map,order){return order.slice().sort((a,b)=>map[b]-map[a])[0];}
 function finish(){const r=compute();
   lastResult={r,sel:[...selected],time:Date.now()};
   saveHistory(lastResult);
+  commitProfile(r);
   renderResult(r,[...selected]);sfxFinish();clearProgress();show("result");}
 
 /* ================= 渲染 ================= */
@@ -953,6 +954,28 @@ checkResume();
 $("soundBtn").classList.toggle("on",soundOn);
 $("soundBtn").textContent=soundOn?"🔊":"🔇";
 $("autoBtn").classList.toggle("on",autoNext);
+
+function recordProfile(v, data){
+  try{
+    const k="emop_profile", h=JSON.parse(localStorage.getItem(k)||"[]");
+    h.unshift(Object.assign({v:v, time:Date.now()}, data));
+    localStorage.setItem(k, JSON.stringify(h.slice(0,200)));
+  }catch(e){}
+}
+function unlockBadge(id){
+  try{
+    const k="emop_badges", b=JSON.parse(localStorage.getItem(k)||"[]");
+    if(b.indexOf(id)<0){b.push(id);localStorage.setItem(k,JSON.stringify(b));}
+  }catch(e){}
+}
+function commitProfile(r){
+  const d={verName:"全维·选择性答题", note:selected.size+" 个模块"};
+  if(r.archRanked&&r.archRanked[0]){const P=ARCH[r.archRanked[0].key];d.main={name:P.name,emoji:P.emoji};}
+  if(r.big5&&r.axIdx!==undefined)d.radar=[r.axIdx,r.avIdx,r.big5.O,r.big5.C,r.big5.E,r.big5.A,r.big5.N];
+  recordProfile("quiz",d);
+  MODULES.forEach(m=>{if(selected.has(m.id))unlockBadge("m_"+m.id);});
+  if(selected.size===MODULES.length)unlockBadge("all");
+}
 </script>
 </body>
 </html>
