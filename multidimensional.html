@@ -785,7 +785,7 @@ function finish(){
   const r=compute(),val=checkValidity();
   lastResult={axIdx:r.axIdx,avIdx:r.avIdx,big5:r.big5,love:r.love,conf:r.conf,risk:r.risk,
     lang:r.lang,belief:r.belief,type:r.type,archRanked:r.archRanked,validity:val,time:Date.now()};
-  renderResult(r,val);sfxFinish();saveHistory();clearProgress();show("result");
+  commitProfile(r);renderResult(r,val);sfxFinish();saveHistory();clearProgress();show("result");
 }
 
 function drawRadar(vals,labels){
@@ -1122,6 +1122,26 @@ $("autoBtn").classList.toggle("on",autoNext);
   const box=$("resumeBox");
   if(box){box.classList.remove("hidden");$("resumeBtn").textContent="继续上次测评（已完成 "+n+"/"+TOTAL+"）";}
 })();
+
+function recordProfile(v, data){
+  try{
+    const k="emop_profile", h=JSON.parse(localStorage.getItem(k)||"[]");
+    h.unshift(Object.assign({v:v, time:Date.now()}, data));
+    localStorage.setItem(k, JSON.stringify(h.slice(0,200)));
+  }catch(e){}
+}
+function unlockBadge(id){
+  try{
+    const k="emop_badges", b=JSON.parse(localStorage.getItem(k)||"[]");
+    if(b.indexOf(id)<0){b.push(id);localStorage.setItem(k,JSON.stringify(b));}
+  }catch(e){}
+}
+function commitProfile(r){
+  const d={verName:"多维版"};
+  if(r.archRanked&&r.archRanked[0]){const P=ARCH[r.archRanked[0].key];d.main={name:P.name,emoji:P.emoji};}
+  if(r.big5)d.radar=[r.axIdx,r.avIdx,r.big5.O,r.big5.C,r.big5.E,r.big5.A,r.big5.N];
+  recordProfile("multi",d);unlockBadge("multi");
+}
 </script>
 </body>
 </html>
