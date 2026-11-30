@@ -98,6 +98,12 @@
         <span style="color:var(--dim)">答案只在本机计算，不上传。</span>
       </p>
       <div class="mt"><button class="btn" onclick="startA()">我先答 →</button></div>
+      <div style="margin-top:12px"><button class="btn ghost" onclick="showImport()">📥 我有对方的配对码</button></div>
+      <div id="importBox" class="hidden" style="margin-top:10px;text-align:left">
+        <textarea id="codeInput" placeholder="粘贴对方发来的配对码…" style="width:100%;min-height:64px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);padding:12px;font-family:inherit;font-size:12px;resize:vertical;"></textarea>
+        <div style="margin-top:8px"><button class="btn" style="font-size:13px;padding:9px 16px" onclick="importCode()">导入并开始作答 →</button></div>
+      </div>
+      <p style="font-size:12px;color:var(--dim);margin-top:12px;text-align:left;line-height:1.7">💡 两种玩法：① 两人共用这台设备「我先答→交给TA」；② 你答完后「生成配对码」发给 TA，TA 在自己设备首页点「我有配对码」粘贴后作答，两边结果自动对比。</p>
       <div class="note">仅供娱乐与自我了解，不构成心理或医疗诊断。</div>
     </div>
   </div>
@@ -122,7 +128,11 @@
       <h1>轮到 TA 了</h1>
       <div class="brand">把设备交给对方，请 TA 如实作答</div>
       <p style="font-size:13.5px;color:#cdc6e6;margin-top:16px;">请勿偷看 TA 的答案哦～</p>
-      <div class="mt"><button class="btn" onclick="startB()">TA 开始答题 →</button></div>
+      <div class="mt" style="display:flex;flex-direction:column;gap:10px;align-items:center">
+      <button class="btn" onclick="startB()">TA 开始答题（同一设备）→</button>
+      <button class="btn ghost" onclick="genCode()">🔗 生成配对码（发给 TA 在别处答）</button>
+      <div id="codeBox" class="hidden" style="font-size:11px;color:#a99fc9;word-break:break-all;max-width:100%;text-align:center;line-height:1.6"></div>
+    </div>
     </div>
   </div>
 
@@ -189,6 +199,11 @@ function $(id){return document.getElementById(id);}
 function show(n){["intro","quiz","between","result"].forEach(s=>$("screen-"+s).classList.toggle("hidden",s!==n));
   if(n!=="quiz")window.scrollTo({top:0,behavior:"smooth"});}
 function restart(){answersA=new Array(TOTAL).fill(null);answersB=new Array(TOTAL).fill(null);phase="A";current=0;show("intro");}
+function toCode(a){const s=JSON.stringify(a);const b=new TextEncoder().encode(s);let bin="";b.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin);}
+function fromCode(c){const bin=atob(c);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b));}
+function showImport(){$("importBox").classList.remove("hidden");}
+function importCode(){const code=$("codeInput").value.trim();if(!code){alert("请粘贴配对码");return;}try{const a=fromCode(code);if(!Array.isArray(a)||a.length!==TOTAL)throw 0;answersA=a;phase="B";current=0;show("quiz");renderQuestion();}catch(e){alert("配对码无效");}}
+function genCode(){const code=toCode(answersA);$("codeBox").classList.remove("hidden");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code);$("codeBox").textContent="配对码已复制："+code;}else{$("codeBox").textContent="配对码："+code;}}
 function startA(){phase="A";current=0;show("quiz");renderQuestion();}
 function startB(){phase="B";current=0;show("quiz");renderQuestion();}
 function curArr(){return phase==="A"?answersA:answersB;}
