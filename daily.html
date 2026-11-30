@@ -62,7 +62,7 @@
       <button class="btn ghost" onclick="randomQ()">🎲 随机换一题</button>
     </div>
     <a class="back" href="index.html">← 返回导航页</a>
-    <div class="note">题目按日期每天轮换，答案只存本机。</div>
+    <div class="note">题库与测评题不重复，每次进入随机抽一题；答案只存本机。</div>
   </div>
 </div>
 
@@ -98,7 +98,7 @@ function dayOfYear(){const n=new Date(),s=new Date(n.getFullYear(),0,0);return M
 function render(q){
   answered=false;
   $("qText").textContent=q.q;
-  $("tagLine").textContent="今日 · "+q.tag;
+  $("tagLine").textContent=""+q.tag;
   $("valNum").textContent="–";$("valLbl").textContent="拖动选择";
   $("slider").value=4;$("slider").style.setProperty("--fill","50%");
   $("insight").style.display="none";
@@ -108,7 +108,7 @@ function init(){
   const n=new Date();
   const ds=["日","一","二","三","四","五","六"];
   $("dateLine").textContent=n.getFullYear()+" 年 "+(n.getMonth()+1)+" 月 "+n.getDate()+" 日 · 周"+ds[n.getDay()];
-  curIndex=dayOfYear()%BANK.length;
+  curIndex=Math.floor(Math.random()*BANK.length);
   render(BANK[curIndex]);
 }
 function randomQ(){curIndex=Math.floor(Math.random()*BANK.length);$("dateLine").textContent="随机抽题";render(BANK[curIndex]);}
