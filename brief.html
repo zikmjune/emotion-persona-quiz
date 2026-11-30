@@ -182,10 +182,12 @@
       </div>
       <div class="chapter"><div class="c-title" id="chTitle">第一章</div><div class="c-sub" id="chSub"></div></div>
       <div class="icos">
+        <button class="ic" id="navBtn" onclick="toggleNav()" title="题目导航">☰</button>
         <button class="ic on" id="soundBtn" onclick="toggleSound()" title="音效">🔊</button>
         <button class="ic on" id="autoBtn" onclick="toggleAuto()" title="自动继续">⏭</button>
       </div>
     </div>
+    <div class="navpanel hidden" id="navPanel"><div class="navgrid" id="navGrid"></div></div>
     <div class="viewport">
       <div id="qCard" class="qcard">
         <div class="q-meta"><span class="qnum" id="qNum">QUESTION 01</span><span id="qCount">1 / 36</span></div>
@@ -676,6 +678,35 @@ function resultText(){
   L.push(`🚫 建议远离：${P.avoid.map(k=>ARCH[k].name).join("、")}`);
   L.push("");L.push("—— 仅供自我了解，不构成心理或医疗诊断 ——");
   return L.join("\n");
+}
+/* ===== 题目导航（快速跳题） ===== */
+function isAnswered(i){
+  if(Array.isArray(answers)) return answers[i]!==null&&answers[i]!==undefined;
+  return answers[ORDER[i].id]!==undefined;
+}
+function toggleNav(){
+  const p=$("navPanel");
+  const willOpen=p.classList.contains("hidden");
+  p.classList.toggle("hidden");
+  if(willOpen) renderNav();
+}
+function renderNav(){
+  const p=$("navPanel");
+  if(!p||p.classList.contains("hidden")) return;
+  const g=$("navGrid");
+  let html="";
+  for(let i=0;i<TOTAL;i++){
+    html+='<div class="navcell'+(isAnswered(i)?' done':'')+(i===current?' cur':'')+'" data-i="'+i+'" title="第 '+(i+1)+' 题">'+(i+1)+'</div>';
+  }
+  g.innerHTML=html;
+  g.querySelectorAll(".navcell").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const i=parseInt(el.getAttribute("data-i"),10);
+      const dir=i>current?1:-1;
+      p.classList.add("hidden");
+      if(i!==current) goTo(i,dir);
+    });
+  });
 }
 function copyResult(){const t=resultText();
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert("结果已复制到剪贴板！")).catch(()=>fallback(t));}
