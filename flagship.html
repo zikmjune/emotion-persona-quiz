@@ -199,7 +199,16 @@
   .h-item .h-name{font-weight:700;font-size:14.5px;}
   .h-item .h-time{font-size:11.5px;color:var(--dim);margin-top:1px;}
   .empty{text-align:center;color:var(--dim);font-size:13.5px;padding:22px 0;}
-</style>
+    .navpanel{margin:-6px 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);max-height:262px;overflow:auto;}
+    .navchap{margin-bottom:11px;}
+    .navchap:last-child{margin-bottom:0;}
+    .navchap-h{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;margin-bottom:6px;letter-spacing:.03em;color:#b3aae0;}
+    .navchap-h i{font-style:normal;color:#7d7699;}
+    .navcells{display:flex;flex-wrap:wrap;gap:4px;}
+    .navcell{width:25px;height:25px;display:flex;align-items:center;justify-content:center;font-size:10px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:#6f688c;cursor:pointer;user-select:none;transition:background .12s,color .12s,border-color .12s;}
+    .navcell.done{background:rgba(139,124,246,.34);border-color:rgba(139,124,246,.55);color:#efeaff;}
+    .navcell.cur{border-color:#fff;background:rgba(255,255,255,.18);color:#fff;font-weight:800;box-shadow:0 0 0 2px rgba(139,124,246,.5);}
+    .navcell:hover{background:rgba(255,255,255,.16);color:#fff;}</style>
 </head>
 <body>
 <div class="shell">
@@ -853,10 +862,19 @@ function resultText(){
   L.push(""); L.push("—— 仅供自我了解，不构成心理或医疗诊断 ——");
   return L.join("\n");
 }
-/* ===== 题目导航（快速跳题） ===== */
+/* ===== 题目导航（紧凑格子 + 分章） ===== */
 function isAnswered(i){
   if(Array.isArray(answers)) return answers[i]!==null&&answers[i]!==undefined;
   return answers[ORDER[i].id]!==undefined;
+}
+function navChapters(){
+  const g=[];
+  for(let i=0;i<TOTAL;i++){
+    const t=chapterOf(i).title;
+    if(!g.length||g[g.length-1].title!==t) g.push({title:t,from:i,to:i+1});
+    else g[g.length-1].to=i+1;
+  }
+  return g;
 }
 function toggleNav(){
   const p=$("navPanel");
@@ -867,13 +885,19 @@ function toggleNav(){
 function renderNav(){
   const p=$("navPanel");
   if(!p||p.classList.contains("hidden")) return;
-  const g=$("navGrid");
+  const box=$("navGrid");
   let html="";
-  for(let i=0;i<TOTAL;i++){
-    html+='<div class="navcell'+(isAnswered(i)?' done':'')+(i===current?' cur':'')+'" data-i="'+i+'" title="第 '+(i+1)+' 题">'+(i+1)+'</div>';
-  }
-  g.innerHTML=html;
-  g.querySelectorAll(".navcell").forEach(el=>{
+  navChapters().forEach(ch=>{
+    let done=0;
+    for(let i=ch.from;i<ch.to;i++) if(isAnswered(i)) done++;
+    html+='<div class="navchap"><div class="navchap-h"><b>'+ch.title+'</b><i>'+done+' / '+(ch.to-ch.from)+'</i></div><div class="navcells">';
+    for(let i=ch.from;i<ch.to;i++){
+      html+='<div class="navcell'+(isAnswered(i)?' done':'')+(i===current?' cur':'')+'" data-i="'+i+'" title="第 '+(i+1)+' 题">'+(i+1)+'</div>';
+    }
+    html+='</div></div>';
+  });
+  box.innerHTML=html;
+  box.querySelectorAll(".navcell").forEach(el=>{
     el.addEventListener("click",()=>{
       const i=parseInt(el.getAttribute("data-i"),10);
       const dir=i>current?1:-1;
